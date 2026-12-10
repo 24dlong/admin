@@ -1,0 +1,17 @@
+# Extra required checks on top of the default-branch ruleset (rulesets layer by name).
+rulesets:
+  - name: Container E2E status checks
+    target: branch
+    enforcement: active
+    conditions:
+      ref_name:
+        include: ["~DEFAULT_BRANCH"]
+        exclude: []
+    rules:
+      - type: required_status_checks
+        parameters:
+          strict_required_status_checks_policy: true
+          required_status_checks:
+            # Reported by pull-request.yml (container-e2e: true).
+            - context: "Quality Gate / Container E2E"
+              integration_id: 15368
