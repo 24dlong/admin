@@ -3,6 +3,17 @@ rulesets:
   - name: Container E2E status checks
     target: branch
     enforcement: active
+    # Bypass is per ruleset: repeat the default ruleset's actors, or the release's
+    # version commit is rejected.
+    bypass_actors:
+      # Workflows GitHub App (GH_WORKFLOWS_APP_*); App ID, not Client ID
+      - actor_id: 4704536
+        actor_type: Integration
+        bypass_mode: always
+      # Repository admin (owner)
+      - actor_id: 5
+        actor_type: RepositoryRole
+        bypass_mode: always
     conditions:
       ref_name:
         include: ["~DEFAULT_BRANCH"]
