@@ -41,12 +41,14 @@ jobs:
             --output text)"
           registry_host="${{ vars.AWS_CODE_ARTIFACT_DOMAIN }}-${{ vars.AWS_CODE_ARTIFACT_ACCOUNT_ID }}.d.codeartifact.${{ vars.AWS_REGION }}.amazonaws.com"
           registry_url="https://${registry_host}/npm/${{ vars.AWS_CODE_ARTIFACT_REPOSITORY }}/"
+          pypi_url="https://${registry_host}/pypi/${{ vars.AWS_CODE_ARTIFACT_REPOSITORY }}/"
 
           echo "::add-mask::${token}"
           {
             echo "token=${token}"
             echo "registry_host=${registry_host}"
             echo "registry_url=${registry_url}"
+            echo "pypi_url=${pypi_url}"
           } >> "$GITHUB_OUTPUT"
         shell: bash
 
@@ -58,7 +60,8 @@ jobs:
           RENOVATE_TOKEN: ${{ steps.github-token.outputs.token }}
           RENOVATE_AUTODISCOVER: true
           RENOVATE_HOST_RULES: >-
-            [{"hostType":"npm","matchHost":"${{ steps.npm-token.outputs.registry_url }}","token":"${{ steps.npm-token.outputs.token }}"}]
+            [{"hostType":"npm","matchHost":"${{ steps.npm-token.outputs.registry_url }}","token":"${{ steps.npm-token.outputs.token }}"},
+            {"hostType":"pypi","matchHost":"${{ steps.npm-token.outputs.pypi_url }}","username":"aws","password":"${{ steps.npm-token.outputs.token }}"}]
           RENOVATE_NPMRC: |
             ${{ vars.REGISTRY_NAMESPACE }}:registry=${{ steps.npm-token.outputs.registry_url }}
             //${{ steps.npm-token.outputs.registry_host }}/npm/${{ vars.AWS_CODE_ARTIFACT_REPOSITORY }}/:_authToken=${{ steps.npm-token.outputs.token }}
